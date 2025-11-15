@@ -4,6 +4,7 @@ const express = require('express');
 const mongoose=require('mongoose');
 const app = express();
 const Product=require('./models/Productmodel');
+const User=require('./models/Usermodel');
 
 console.log(Product);
 
@@ -54,6 +55,41 @@ app.patch("/update/:name",async(req,res)=>{
     );
     res.send(updatedProduct);
 });
+
+app.post("/register",async(req,res)=>{
+    let newUser=await new User(req.body).save();
+    res.send(newUser);
+})
+
+
+app.post("/login",async(req,res)=>{
+    // let {email,password}=req.body;
+    let details=req.body;
+    let user=await User.findOne({email:details.email});
+//     user={
+//   "username":"Shanmukh",
+//   "email":"shanmukh@gmail.com",
+//   "password":"12345678",
+//   "phone":"9183746673",
+//   "address":"street abc city xyz"
+// }
+//     details={
+//   "email":"shanmukh@gmail.com",
+//   "password":"12345678"
+  
+// }
+    if(!user){
+        return res.status(400).send("User not found");
+    }else{
+        if(user.password!==details.password){
+            return res.status(400).send("Invalid credentials");
+        }else{
+            return res.status(200).send("Login successful");
+        }
+    }
+
+})
+
 
 
 app.listen(8989,()=>{
